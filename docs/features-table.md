@@ -99,6 +99,7 @@ decision; a ❌ under Stylelint is something Gale adds on top.
 | `languageOptions` | Extend known at-rules, properties, types, and CSS-wide keywords | ❌ | ✅ |
 | `computeEditInfo` | Include fix edit ranges in warnings | ❌ | ✅ |
 | `validate` | Toggle rule-option validation | ❌ | ✅ |
+| `--strict-config` | Fail the run when part of the config is left out instead of only warning | ✅ | ❌ |
 | `--print-config` | Print the resolved config as JSON | ✅ | ✅ |
 | Starter config generator | Scaffold a config in the current directory | ✅ `--init` | ⚠️ Via the separate `npm init stylelint` package |
 

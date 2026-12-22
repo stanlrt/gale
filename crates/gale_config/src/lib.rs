@@ -13,6 +13,7 @@ mod discovery;
 mod extends;
 mod file_settings;
 mod js;
+mod left_out;
 mod model;
 mod module_resolution;
 mod plugins;
@@ -26,6 +27,7 @@ mod skipped;
 
 pub use discovery::{find_config, load_config};
 pub use file_settings::{ConfigSource, FileSettings, Ignored, ResolverOptions, RuleSetResolver};
+pub use left_out::{report_left_out, warn};
 pub use model::{
   CacheStrategy, ConfigError, FixMode, GaleConfig, ResolvedOverride, RuleConfig, Severity,
 };

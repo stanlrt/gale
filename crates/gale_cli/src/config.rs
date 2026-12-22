@@ -39,10 +39,25 @@ pub(crate) fn load_root_config(cli: &Cli) -> Result<RootConfig, Exit> {
   })
 }
 
+/// Under `--strict-config`, stop the run when anything the config asks for
+/// was left out, after saying each such thing.
+pub(crate) fn fail_if_strict(cli: &Cli) -> Result<(), Exit> {
+  if !cli.strict_config {
+    return Ok(());
+  }
+  match gale_config::report_left_out() {
+    0 => Ok(()),
+    count => Err(Exit::new(
+      EXIT_INVALID_CONFIG,
+      format!("Error: --strict-config: {count} problem(s) with the configuration (see above)"),
+    )),
+  }
+}
+
 /// Warn about the plugins the root config loads that gale does not know.
 pub(crate) fn warn_unsupported_plugins(root: &RootConfig) {
   for warning in unsupported_plugin_warnings(&root.config) {
-    eprintln!("warning: {warning}");
+    gale_config::warn(format!("warning: {warning}"));
   }
 }
 
@@ -156,7 +171,7 @@ pub(crate) fn run_settings(cli: &Cli) -> RunSettings {
 /// all are reported in each file as `Unknown rule`, as Stylelint does.
 pub(crate) fn warn_skipped_rules(resolver: &RuleSetResolver) {
   for warning in SkippedRuleWarnings::default().new_warnings(resolver) {
-    eprintln!("warning: {warning}");
+    gale_config::warn(format!("warning: {warning}"));
   }
 }
 

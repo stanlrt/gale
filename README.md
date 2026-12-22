@@ -451,6 +451,7 @@ gale [OPTIONS] [FILES]...
 | `--report-invalid-scope-disables` | Report disable comments for rules not being linted |
 | `--report-descriptionless-disables` | Report disable comments without a description |
 | `--report-unscoped-disables` | Report disable comments that name no rule |
+| `--strict-config` | Fail with exit code 78 when anything the config asks for is left out |
 | `--color` / `--no-color` | Force colour on or off in the text and verbose formatters |
 | `--custom-syntax <name>` | Parse every file as `postcss`, `postcss-scss`, `postcss-less` or `postcss-sass`; any other syntax skips every file, with a warning |
 | `-o, --output-file <path>` | Write the report to a file (colour stripped) as well as printing it |

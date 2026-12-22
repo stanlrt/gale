@@ -1,9 +1,9 @@
 //! A config file as written, before `extends` and overrides are resolved:
 //! the serde model that every config format deserializes into.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
-use serde::de::Deserializer;
+use serde::de::{Deserializer, IgnoredAny};
 use serde::{Deserialize, Serialize};
 
 use crate::{RuleConfig, Severity};
@@ -122,6 +122,9 @@ pub(crate) struct ConfigFile {
   /// Stylelint's `cacheStrategy` option.
   #[serde(default)]
   pub cache_strategy: Option<String>,
+  /// The keys gale does not read.
+  #[serde(flatten, skip_serializing)]
+  pub unknown: BTreeMap<String, IgnoredAny>,
 }
 
 /// A single override entry as it appears in the config file.
@@ -148,6 +151,13 @@ pub(crate) struct ConfigOverride {
   /// skipped gracefully.
   #[serde(default)]
   pub custom_syntax: Option<serde_json::Value>,
+  /// Stylelint also takes `plugins` in an override.  Gale only checks that
+  /// it knows them.
+  #[serde(default, skip_serializing)]
+  pub plugins: Option<serde_json::Value>,
+  /// The keys gale does not read in an override.
+  #[serde(flatten, skip_serializing)]
+  pub unknown: BTreeMap<String, IgnoredAny>,
 }
 
 /// A serde-friendly enum matching Stylelint's flexible rule value format.

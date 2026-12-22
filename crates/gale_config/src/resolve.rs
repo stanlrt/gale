@@ -1,21 +1,58 @@
 //! Turning a raw config into the [`GaleConfig`] gale lints with: `extends`,
 //! the config's own rules, overrides, and the CLI-equivalent options.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use serde::de::IgnoredAny;
+
 use crate::extends::{ExtendedOverride, collect_rules_from_extends};
-use crate::plugins::extract_plugin_names;
+use crate::plugins::{extract_plugin_names, is_known_plugin};
 use crate::{
-  CacheStrategy, ConfigFile, ConfigOverride, FixMode, GaleConfig, ResolvedOverride, RuleConfig,
-  Severity,
+  CacheStrategy, ConfigFile, ConfigOverride, ConfigWarning, FixMode, GaleConfig, ResolvedOverride,
+  RuleConfig, Severity,
 };
+
+/// Keys that change nothing gale reports, so leaving them unread loses
+/// nothing: an editor's schema link, an override's label, and a switch for
+/// warnings gale never emits.
+const INERT_KEYS: &[&str] = &["$schema", "name", "quietDeprecationWarnings"];
+
+/// Note what `config` asks for that no other warning covers: keys gale does
+/// not read, and the plugins it does not know.
+pub(crate) fn note_left_out(config: &ConfigFile) {
+  note_unknown_keys(&config.unknown);
+  note_unknown_plugins(config.plugins.as_ref());
+  for entry in config.overrides.iter().flatten() {
+    note_unknown_keys(&entry.unknown);
+    note_unknown_plugins(entry.plugins.as_ref());
+  }
+}
+
+fn note_unknown_keys(unknown: &BTreeMap<String, IgnoredAny>) {
+  for key in unknown.keys() {
+    if !INERT_KEYS.contains(&key.as_str()) {
+      crate::left_out::note(format!(
+        "warning: config key \"{key}\" is not supported by Gale and was ignored"
+      ));
+    }
+  }
+}
+
+fn note_unknown_plugins(plugins: Option<&serde_json::Value>) {
+  let names = plugins.map(extract_plugin_names).unwrap_or_default();
+  for name in names.into_iter().filter(|name| !is_known_plugin(name)) {
+    let warning = ConfigWarning::UnsupportedPlugin(name);
+    crate::left_out::note(format!("warning: {warning}"));
+  }
+}
 
 /// Convert a raw [`ConfigFile`] into the resolved [`GaleConfig`].
 ///
 /// `base_dir` is used when resolving `extends` that reference npm packages or
 /// relative paths.
 pub(crate) fn resolve_raw(raw: ConfigFile, base_dir: &Path) -> GaleConfig {
+  note_left_out(&raw);
   // 1. Start with rules from extended presets / npm configs (in order).
   //    Also collect any overrides defined in extended configs.
   let mut rules: HashMap<String, RuleConfig> = HashMap::new();

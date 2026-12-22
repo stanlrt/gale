@@ -163,6 +163,11 @@ pub(crate) struct Cli {
   /// Report `/* stylelint-disable */` comments that name no rule
   #[arg(long)]
   pub(crate) report_unscoped_disables: bool,
+
+  /// Fail with exit code 78 when a lint run leaves out anything the config
+  /// asks for: a rule, plugin, `extends` or key, or a file it cannot lint
+  #[arg(long)]
+  pub(crate) strict_config: bool,
 }
 
 /// The command line, or `None` when it asked for `--help` or `--version`,

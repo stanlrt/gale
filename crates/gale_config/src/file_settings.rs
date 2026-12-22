@@ -208,10 +208,10 @@ impl RuleSetResolver {
       return id;
     }
     let config = load_config(&config_path).unwrap_or_else(|err| {
-      eprintln!(
+      crate::left_out::warn(format!(
         "Warning: failed to load config {}: {err}",
         config_path.display()
-      );
+      ));
       GaleConfig::default()
     });
     let id = self.add(config);

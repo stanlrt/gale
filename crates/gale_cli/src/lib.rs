@@ -134,9 +134,14 @@ fn lint_and_report(cli: &Cli, root: &RootConfig, settings: &Settings) -> Result<
     let ignore = &root.config.ignore_patterns;
     match lint::lint_files(cli, settings, ignore, &mut resolver, &mut cache, run_hash)? {
       Some(linted) => linted,
-      None => return Ok(0),
+      None => {
+        config::fail_if_strict(cli)?;
+        return Ok(0);
+      }
     }
   };
+  // Before anything is fixed, cached or reported.
+  config::fail_if_strict(cli)?;
 
   if settings.fix.is_some() {
     fix::fix(&mut linted, cli.stdin)?;

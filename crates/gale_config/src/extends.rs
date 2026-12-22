@@ -125,7 +125,7 @@ static WARNED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(|| Mutex::new(Ha
 fn warn_once(message: String) {
   let mut warned = WARNED.lock().unwrap_or_else(|e| e.into_inner());
   if warned.insert(message.clone()) {
-    eprintln!("{message}");
+    crate::left_out::warn(message);
   }
 }
 
@@ -189,6 +189,7 @@ pub(crate) fn collect_rules_from_extends(
         }
         let sub_base = loaded.directory().to_path_buf();
         let config = loaded.config;
+        crate::resolve::note_left_out(&config);
 
         // Recursively resolve this config's extends first
         if let Some(ref sub_extends) = config.extends {
